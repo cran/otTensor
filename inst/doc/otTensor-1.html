@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+<meta name="date" content="2026-05-08" />
+
+<title>Introduction to otTensor</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    for (var j = 0; j < rules.length; j++) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") continue;
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') continue;
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to otTensor</h1>
+<h4 class="author">Koki Tsuyuzaki</h4>
+<address class="author_afil">
+Laboratory for Bioinformatics Research, RIKEN Center for Biosystems
+Dynamics Research<br><a class="author_email" href="mailto:#"><a href="mailto:k.t.the-answer@hotmail.co.jp" class="email">k.t.the-answer@hotmail.co.jp</a></a>
+</address>
+<h4 class="date">2026-05-08</h4>
+
+
+
+<div id="what-is-optimal-transport" class="section level1">
+<h1>What is Optimal Transport?</h1>
+<p>Imagine you have two piles of sand with different shapes, and you
+want to reshape one pile to match the other. <strong>Optimal transport
+(OT)</strong> finds the cheapest way to move the sand — that is, the
+plan that minimizes the total cost of moving mass from one distribution
+to another.</p>
+<p>In the simplest case, the two distributions are one-dimensional
+histograms. The “transport plan” is a matrix that tells you how much
+mass to move from each bin of the source to each bin of the target.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Two simple 1D distributions</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>source_dist <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.1</span>, <span class="fl">0.4</span>, <span class="fl">0.1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>target_dist <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.2</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>oldpar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(source_dist, <span class="at">col =</span> <span class="st">&quot;steelblue&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Source distribution&quot;</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">names.arg =</span> <span class="fu">seq_along</span>(source_dist), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Bin&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mass&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(target_dist, <span class="at">col =</span> <span class="st">&quot;tomato&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Target distribution&quot;</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">names.arg =</span> <span class="fu">seq_along</span>(target_dist), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Bin&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mass&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> oldpar)</span></code></pre></div>
+<p>OT finds a transport plan (a matrix) that optimally maps the source
+to the target. Each cell of the matrix represents how much mass moves
+from a source bin to a target bin.</p>
+</div>
+<div id="what-is-a-tensor" class="section level1">
+<h1>What is a Tensor?</h1>
+<p>A <strong>tensor</strong> is simply a generalization of familiar data
+structures:</p>
+<ul>
+<li><strong>Order 1 (vector)</strong>: a list of numbers, e.g.,
+temperature readings over time</li>
+<li><strong>Order 2 (matrix)</strong>: a table of numbers, e.g., pixels
+in a grayscale image</li>
+<li><strong>Order 3 and higher</strong>: a “cube” or higher-dimensional
+array, e.g., a color image (height x width x RGB channels)</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>oldpar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Vector (order 1)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">5</span>), <span class="at">col =</span> <span class="st">&quot;steelblue&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Order 1: Vector&quot;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Matrix (order 2)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span>(mat, <span class="at">col =</span> <span class="fu">gray</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">255</span>) <span class="sc">/</span> <span class="dv">255</span>), <span class="at">axes =</span> <span class="cn">FALSE</span>, <span class="at">main =</span> <span class="st">&quot;Order 2: Matrix&quot;</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3D tensor (show one slice)</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>arr <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">0</span>, <span class="at">dim =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>arr[,,<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>arr[,,<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span>(arr[,,<span class="dv">1</span>], <span class="at">col =</span> <span class="fu">gray</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">255</span>) <span class="sc">/</span> <span class="dv">255</span>), <span class="at">axes =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">main =</span> <span class="st">&quot;Order 3: Tensor</span><span class="sc">\n</span><span class="st">(slice 1)&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAGACAMAAAByRC0tAAAC91BMVEUAAAABAQECAgIDAwMEBAQECAsFBQUGBgYHBwcICAgJCQkJEBcJERcKCgoLCwsMDAwNDQ0ODg4PDw8PHCYQEBARERESEhITExMUFBQVFRUWFhYXFxcXKzwYGBgYLD0ZGRkaGhobGxscHBwdHR0eHh4fHx8gICAgO1IgPFMhISEhPVQiIiIjIyMkJCQkQlwlJSUlRWAmJiYnJycoKCgpKSkqKiorKyssLCwsUXAsUnEuLi4vLy8wMDAxMTEyMjIzMzM0NDQ1NTU2NjY3Nzc4ODg5OTk6Ojo7Ozs8PDw9PT0+Pj4/Pz9AQEBBQUFCQkJDQ0NDfKxERERFRUVGRkZGgrRHR0dISEhKSkpLS0tOTk5PT09QUFBRUVFTU1NVVVVWVlZXV1dYWFhaWlpbW1tcXFxdXV1eXl5fX19gYGBiYmJjY2NkZGRlZWVmZmZnZ2doaGhpaWlqampsbGxtbW1vb29wcHBxcXFycnJzc3N0dHR1dXV2dnZ3d3d6enp7e3t9fX1+fn5/f3+BgYGDg4OEhISFhYWGhoaHh4eIiIiJiYmKioqLi4uMjIyNjY2Ojo6Pj4+QkJCRkZGSkpKTk5OUlJSVlZWWlpaXl5eYmJiZmZmampqbm5ucnJydnZ2enp6fn5+goKChoaGioqKjo6OkpKSlpaWmpqanp6eoqKipqamqqqqrq6usrKytra2urq6vr6+wsLCxsbGysrKzs7O0tLS1tbW2tra3t7e4uLi5ubm6urq7u7u8vLy9vb2+vr6/v7/AwMDBwcHCwsLDw8PExMTFxcXGxsbHx8fIyMjJycnKysrLy8vMzMzNzc3Ozs7Pz8/Q0NDR0dHS0tLT09PU1NTW1tbX19fY2NjZ2dna2trb29vc3Nzd3d3e3t7f39/g4ODi4uLj4+Pl5eXm5ubn5+fo6Ojp6enq6urr6+vs7Ozt7e3u7u7v7+/w8PDx8fHy8vLz8/P09PT19fX29vb39/f4+Pj5+fn6+vr7+/v8/Pz9/f3+/v7///+V3PAzAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAOy0lEQVR4nO3ae3zVdR3H8S+bcisGoqhFxUWhkBXJzQoEDDEwL6lReM9SMFFSlBo07+bGUPCWiIiAKFNXqeAtE6ULmgiSKEMwTFABBYQQodH3j36/c85v25nf03473zH23uP1+kO2c35n+4zPk+2crzOWyCOzvwcg7QBEXgGIvAIQeQUg8gpA5BWARJs+sFXe8AXVb+mS/9mrHu7bus9Dle/lm0SX1OccANJsguk+4ReHmJmJdyoS/00HlLjtlZzjJnfLfSu6bfa0yabbtGl/qvWjV8QfBECSvd2sx3Zr32rZYddaM/6E021p94OuOyIAtOT4vJ6P2+RtQc8X/NNOM4/ZodGad5ihNrrqbfPLMW36LrP2nvyW3e+wdtXIQzqN3lT14HgBSLJ7zQ3hH+eav6037Scu3NCi57NX5ubbze0Hrbio9ebEbckLt60Y3v59e/Hg1OMSgKqumj7LjLDl5vKlEw5dub1zlz/cfcDpttqD4wQgyYqTP7yuMgvWm+OtnWNutbvb5Nu5Zkbg4e7EbcmKzBeerva4BKDKq061ts+hdrkZ/sgH1s4PPob9sdlQ7cFxApBk95nrwj/ONUvXmwutLTHzrQ1+hBWbVnl5ZlLitmRr5p/a/MWqxyUAVV41xtqhedZO7Wiajdo22Txi7aWpDxg/AEn2r9yu26xd27JTRYLB7OC7x65W+fYBU7J27dpNidvCnij4wP7FTKx6XAJQ9atCQBX2ravN7aVmirUjzQeVD44XgDQrNN0LxnfIKbOJfa8/oMdT45rn203thvz5hoFLKg3MNicUHxd8d7pkaOphCUDVrwoA/a7Fba/+1twfPAd6/I7cs23DAYp3ErF1tBlV9d5pZrUNv/OuTLvmpXnZT5F98eYv69vq6DmV75Wb8JmC7V7ta4qGr+NfvG8zB7Zsf9qi6NPO6tzhN/26Wrt4SOsjiquNMrlHy+432ZqvwqpdFQCqmNSlRdfCvXbVGe07j9vWcIDinURs7ty/OqA5psTaT9sek/6hzhiZ9m4dTiE8ijd/+QH9SvrmvB7dVm6an2jt66Z51deUGr5i12PL9/XIjbGsAcU8iXi3eGsCUOrfwPbW37P2SVOcvMouG9G2+922tzG5WZ5CZF/M+RdfstTeYx6K5i83383dbG/s2DX4mkp7t+rzRGL4xNXhv9wSc1/wY2NyQ8zfWMoaUOyTiB0JQNFJxE9yNtqxzZYnr9p6WK9nRpsFb5phy7I8hci+2PPbitOalUfzl5uJOXPscRd9eZRdl3Pyy/3ydobDJ64OAe0dcWj54cP3NsT8jaWsAcU+idhR/UeYXWhm7e14YuqqB82d9uOFb1ozMttTiOyLPf+n55tfVz6q3BQNO+f9Zo92HGV3b/4kePQb4fCJqxPPHda1Pajduob5AhpJWQOKfRKRDmjP4We+ZGakrio2jyaHGGmzPIXIvrjzbx/R7PqqRwWAivOmt9wRANp23mEtcs2KJKALo2ezPzXnNcz8jaWsAcU8iagJyF6RV9jio9RV88xtdvudi8IdZHkKkX0x5684Jbe02qMCQKtNz1E2AHRt8HxnbARoTArQkpxjmi1qmC+gkZT9q7B4JxFbyuaZwWUvVZ1ELDHtz4qu+vCQ/KfHmVLbqsuCj7I7hfAo3vwzTP+ioqIXovkDQMHT5pkhoAJz4xNHmnv2BMOviwDt7NV7R79uHzfQV+CqYkC3Xcm3wnky/G0mj1bObPd+PXxCj3OgWCcRryZ+A+WsqpMI2zP8uZW8yr48rM0RwXOfia177MjuFMKnWPNflZi/oOpVWJEtDF4HBIDWDW518vJuB70XDF8eAbrSvGgXm5831FfgaJaJfv0nnMd9tJA6Wlmbc1k9fEJOoptWgzruSf16RuV3oORZSep8Iiw6WhnZph6+VwKoSbUxeDqf+vWMCFDqrCR1PpG8LPm89HbzpP9nBFCT6jlzS/TrGRGg1FlJ6nwieVkS0F/Njf6fEUBNqlIzO/r1jAhQ6qwkdT6RvCwJaJWZ4P8ZAdSkSgBK/npGBCh1VpI6n0heBiBy95yZEv16RgQodVaSOp8IL4qOVvgRRjXbaH4W/XpG5auw1FlJ6uTEVh2t3GHq4f86AqhpNeiLe2Jf+yNexlPNqg4Sa21NzqX18AkB1LSqGNDtk5iXntnuvXr4hAAir0zyVzf/fu8r+3sSkiwA1Nvau/pfOWDq/h6FFEsCGrLF7vxOdNMbxWE3/Wr/DVVenKFb47/EoIYpCeik4MfYgOim1wrDxnbaf0OVHHyUuwPfif9Bnp9R95bVvX32lyAyfwAo75zRxz5oJ12Qfkd5H98PnX0lX/uhu88BqLHNHwBavXTRY2vsvBqv/gAEoDhlfBkPIADFCUAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyCkAA8gpAAPIKQADyKgI0reYdAAJQnAJABWGdCgrS7wAQgOIUADpxWGlZWa+ysuimuSZRnudHnmky1GJjbQ8FkM78AaD/Tv/+a3ZozTu8vwN5KACQzvyJ50Drz756cM07AASgOKWeRM8/v+YdAAJQnPbdy3gA+SUyP4AA5BWAAOQVgADkFYAA5BWAAOQVgADkFYAA5BWAAOQVgADkFYAA5BWAAOQVgADkFYA8F3BZ3WtS8wMIQAByJrIA9fkBBCAAORNZgPr8AAIQgJyJLEB9fgABCEDORBagPj+AAAQgZyILUJ8fQAACkDORBajPDyAAAciZyALU5wcQgADkTGQB6vMDCEAAciayAPX5AQQgADkTWYD6/AACEICciSxAfX4AAQhAzkQWoD4/gAAEIGciC1CfH0AAApAzkQWozw8gAAHImcgC1OcHEIAA5ExkAerzAwhAAHImsgD1+QEEIAA5E1mA+vwAAhCAnIksQH1+AAEIQM5EFqA+P4AABCBnIgtQnx9AAPIGtG6LXT13aY35AQSgmICu7/H10r6XD7wpfX4AASgmoD6fvtt2g93VL7ppZXFYQefw7VXFGbpl9z5UACCd+QNAx1h7irV7+0c3vV4YNrZT+PaUg49yd+C6fagAQDrzB4DGjg/+LD/rivT5kz/Cpnw1wyo/DyAAhQWA9jwV/PmPuXvT5wcQgGICcgcgAAFIYAHq8wMIQAByJrIA9fkBBCAAORNZgPr8AAIQgJyJLEB9fgABCEDORBagPj+AAAQgZyILUJ8fQAACkDORBajPDyAAAciZyALU5wcQgADkTGQB6vMDCEAAciayAPX5AQQgADkTWYD6/AACEICciSxAfX4AAQhAzkQWoD4/gAAEIGciC1CfH0AAApAzkQWozw+g6g2ue40K0H6YH0AAApAzkQWozw8gAAHImcgC1OcHEIAA5ExkAerzAwhAAHImsgD1+QEEIAA5E1mA+vwAAhCAnIksQH1+AAEIQM5EFqA+P4AABCBnIgtQnx9AAAKQM5EFqM8PIAAByJnIAtTnBxCAAORMZAHq8wMIQAByJrIA9fkBBCAAORNZgPr8IaB3V4dvPZM+P4AAFBPQ5CMHnbTB2v7p8wMIQDEB9dlp/zhgI4AAlCWgfv+x9tkhH1YCmmsS5YVvAwhAtQK6dsSW4BlQ3w7p8/MdCEAxAdkXdgX/2TQ1fX4AASguIGcAAhCABBagPj+AAAQgZyILUJ8fQAACkDORBajPDyAAAciZyALU5wcQgADkTGQB6vMDCEAAciayAPX5AQQgADkTWYD6/AACEICciSxAfX4AAQhAzkQWoD4/gAAEIGciC1CfH0AAApAzkQWozw8gAAHImcgC1OcHEIAA5ExkAerzAwhAAHImsgD1+QEEIAA5E1mA+vwAAhCAnIksQH1+AAEIQM5EFqA+P4AABCBnIgtQnx9AAAKQM5EFqM8PIAAByJnIAtTnBxCAAORMZAHq8wMIQAByJrIA9fkBBCAAORNZgPr8AAIQgJxdYOpeYwIkMj+AAAQgZyILUJ8fQAACkDORBajPDyAAAciZyALU5wcQgADkTGQB6vMDCEAAciayAPX5qwAtTJ8fQACqG6D+6fMDCEAxAY1L1iG6aUVh2NhO4dv/H9BthRl6sVYFGR+6GEBS8weAhlxfGtY1umllcVhBl9oBtf3GN519ZUytCvIyPPRLFwNIav4A0DvDd4RvZfEjrO0P3Hd+OwagDA/9FoC05q96DvQmgADkA6hGAAIQgAQWoD4/gAAEIOUFqM8PIAABSHkB6vMDCEAAUl6A+vwAAhCAlBegPj+AAAQg5QWozw8gAAFIeQHq8wMIQABSXoD6/AACEICUF6A+P4AABCDlBajPDyAAAUh5AerzAwhAAFJegPr8AAIQgJQXoD4/gAAEIOUFqM8PIAABSHkB6vMDCEAAUl6A+vwAAhCAlBegPj+AAAQg5QWozw8gAAFIeQHq8wMIQABSXoD6/AACEICUF6A+P4AABCDlBajPDyAAAUh5AerzAwhAAFJegPr8AAIQgJQXoD4/gAAEIOUFqM8PIAABSHkB6vMDCEAAUl6A+vwAApA3oK2/v+uux/8NIABlB+jhXmOvuWZMz0cBBKCsAA38OHxjcx8AASg7QHvCN3YfHd30QHKYw8O37880at7G4N5ume6dGNw5K+NDNwX3Hpnp3km1PhRAjWn+ANDUwUWz59x8bEn83UgksgD1+cMn0a/ePL7g1jX1v8L9m8gC1OfP+DJevmnn1b3Cujej7jWp+ZsuIGqQAEReAYi8AhB5BSDyCkDkFYDIKwCRVwAirwBEXgGIvAIQeQUg8gpA5BWAyCsAkVcAIq8ARF4BiLwCEHkFIPIKQOQVgMgrAJFXACKv/gewYp5iYHI8uwAAAABJRU5ErkJggg==" /><!-- --></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> oldpar)</span></code></pre></div>
+</div>
+<div id="the-problem-ott-solves" class="section level1">
+<h1>The Problem OTT Solves</h1>
+<p>Standard OT works well for vectors and matrices, but what if your
+data is a higher-order tensor?</p>
+<p><strong>Optimal Tensor Transport (OTT)</strong> <span class="citation">(Kerdoncuff 2022)</span> extends OT to tensors of any
+order. Given two tensors <span class="math inline">\(X\)</span> and
+<span class="math inline">\(Y\)</span> of the same order, OTT finds
+transport plans — one or more matrices that describe how to map each
+dimension of <span class="math inline">\(X\)</span> to the corresponding
+dimension of <span class="math inline">\(Y\)</span>.</p>
+</div>
+<div id="the-key-concept-the-f-parameter" class="section level1">
+<h1>The Key Concept: the <code>f</code> Parameter</h1>
+<p>The <code>f</code> parameter is the core idea that makes OTT
+flexible. It is a vector that assigns each dimension to a
+<strong>transport plan group</strong>. This controls how dimensions
+share transport plans.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Meaning</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>f = c(1, 2)</code></td>
+<td>Each dimension gets its own transport plan</td>
+<td>Co-Optimal Transport</td>
+</tr>
+<tr class="even">
+<td><code>f = c(1, 1)</code></td>
+<td>Both dimensions share the same plan</td>
+<td>Gromov-Wasserstein-like</td>
+</tr>
+<tr class="odd">
+<td><code>f = c(1, 1, 2)</code></td>
+<td>Dims 1 &amp; 2 share a plan; dim 3 has its own</td>
+<td>GW collections</td>
+</tr>
+</tbody>
+</table>
+<p>For example, with a 3D tensor (e.g., subjects x genes x time):</p>
+<ul>
+<li><code>f = c(1, 2, 3)</code> learns separate transport plans for
+subjects, genes, and time</li>
+<li><code>f = c(1, 1, 2)</code> forces subjects and genes to share a
+plan, while time has its own</li>
+</ul>
+</div>
+<div id="quick-start-example" class="section level1">
+<h1>Quick Start Example</h1>
+<p>Here we walk through a minimal example step by step.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">&quot;otTensor&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">&quot;rTensor&quot;</span>)</span></code></pre></div>
+<div id="step-1-create-two-tensors" class="section level2">
+<h2>Step 1: Create two tensors</h2>
+<p>We create two small matrices (order-2 tensors) as source and
+target.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Source: a 4 x 5 matrix</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>arrX <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">ncol =</span> <span class="dv">5</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>) {</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        arrX[i, j] <span class="ot">&lt;-</span> i <span class="sc">+</span> j</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Target: a 6 x 7 matrix (different size is OK)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>arrY <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> <span class="dv">6</span>, <span class="at">ncol =</span> <span class="dv">7</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>) {</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>) {</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        arrY[i, j] <span class="ot">&lt;-</span> i <span class="sc">+</span> j</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert to Tensor objects</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">as.tensor</span>(arrX)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.tensor</span>(arrY)</span></code></pre></div>
+</div>
+<div id="step-2-choose-the-f-parameter" class="section level2">
+<h2>Step 2: Choose the <code>f</code> parameter</h2>
+<p>Since this is an order-2 tensor with 2 dimensions, we set
+<code>f = c(1, 2)</code> so that each dimension gets its own transport
+plan.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>)</span></code></pre></div>
+</div>
+<div id="step-3-run-ott" class="section level2">
+<h2>Step 3: Run OTT</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">OTT</span>(<span class="at">X =</span> X, <span class="at">Y =</span> Y, <span class="at">f =</span> f,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">num.sample =</span> <span class="dv">500</span>, <span class="at">num.iter =</span> <span class="dv">100</span>)</span></code></pre></div>
+</div>
+<div id="step-4-inspect-the-results" class="section level2">
+<h2>Step 4: Inspect the results</h2>
+<p>The result contains a list of transport plan matrices
+<code>Ts</code>. Since <code>f = c(1, 2)</code>, there are two
+plans:</p>
+<ul>
+<li><code>Ts[[1]]</code>: maps rows of X (size 4) to rows of Y (size
+6)</li>
+<li><code>Ts[[2]]</code>: maps columns of X (size 5) to columns of Y
+(size 7)</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Transport plan dimensions</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Transport plan 1:&quot;</span>, <span class="fu">dim</span>(result<span class="sc">$</span>Ts[[<span class="dv">1</span>]]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<pre><code>## Transport plan 1: 4 6</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Transport plan 2:&quot;</span>, <span class="fu">dim</span>(result<span class="sc">$</span>Ts[[<span class="dv">2</span>]]), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<pre><code>## Transport plan 2: 5 7</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>.show_matrix <span class="ot">&lt;-</span> <span class="cf">function</span>(mat, <span class="at">main =</span> <span class="st">&quot;&quot;</span>) {</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    mat_rev <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(mat, <span class="dv">2</span>, rev))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">image</span>(mat_rev, <span class="at">col =</span> <span class="fu">gray</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">255</span>) <span class="sc">/</span> <span class="dv">255</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">xaxt =</span> <span class="st">&quot;n&quot;</span>, <span class="at">yaxt =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;&quot;</span>, <span class="at">axes =</span> <span class="cn">FALSE</span>, <span class="at">main =</span> main)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>oldpar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="fu">.show_matrix</span>(arrX, <span class="at">main =</span> <span class="st">&quot;Source (X)&quot;</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">.show_matrix</span>(arrY, <span class="at">main =</span> <span class="st">&quot;Target (Y)&quot;</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="fu">.show_matrix</span>(result<span class="sc">$</span>Ts[[<span class="dv">1</span>]], <span class="at">main =</span> <span class="st">&quot;Transport Plan 1</span><span class="sc">\n</span><span class="st">(rows)&quot;</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="fu">.show_matrix</span>(result<span class="sc">$</span>Ts[[<span class="dv">2</span>]], <span class="at">main =</span> <span class="st">&quot;Transport Plan 2</span><span class="sc">\n</span><span class="st">(columns)&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> oldpar)</span></code></pre></div>
+<p>Each transport plan is a matrix where brighter cells indicate more
+mass being transported between the corresponding indices.</p>
+</div>
+</div>
+<div id="parameter-reference" class="section level1">
+<h1>Parameter Reference</h1>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="39%" />
+<col width="27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>X</code></td>
+<td>Source tensor (<code>rTensor::Tensor</code> object)</td>
+<td>(required)</td>
+</tr>
+<tr class="even">
+<td><code>Y</code></td>
+<td>Target tensor (same order as X, sizes may differ)</td>
+<td>(required)</td>
+</tr>
+<tr class="odd">
+<td><code>f</code></td>
+<td>Integer vector assigning each dimension to a transport plan
+group</td>
+<td>(required)</td>
+</tr>
+<tr class="even">
+<td><code>ps</code></td>
+<td>List of source marginal distributions (one per unique value in
+<code>f</code>)</td>
+<td>Uniform</td>
+</tr>
+<tr class="odd">
+<td><code>qs</code></td>
+<td>List of target marginal distributions</td>
+<td>Uniform</td>
+</tr>
+<tr class="even">
+<td><code>loss</code></td>
+<td>Loss function for computing costs</td>
+<td>Absolute error</td>
+</tr>
+<tr class="odd">
+<td><code>num.sample</code></td>
+<td>Number of Monte Carlo samples for gradient estimation</td>
+<td>1000</td>
+</tr>
+<tr class="even">
+<td><code>num.iter</code></td>
+<td>Number of optimization iterations</td>
+<td>200</td>
+</tr>
+<tr class="odd">
+<td><code>epsilon</code></td>
+<td>Convergence threshold</td>
+<td>1e-10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Larger <code>num.sample</code> gives more accurate gradients but is
+slower</li>
+<li>Start with smaller <code>num.iter</code> (e.g., 50) for exploration,
+increase for final results</li>
+<li>Custom loss functions can be passed, e.g.,
+<code>loss = function(x, y) (x - y)^2</code> for squared error</li>
+</ul>
+</div>
+<div id="whats-next" class="section level1">
+<h1>What’s Next?</h1>
+<p>The next vignette (<strong>otTensor-2: Optimal Tensor
+Transport</strong>) reproduces the experiments from the original paper
+<span class="citation">(Kerdoncuff 2022)</span>, demonstrating OTT under
+all six <code>f</code> configurations:</p>
+<ul>
+<li>OTT_1 — standard OT (order-1 tensors)</li>
+<li>OTT_12 — Co-OT (each dimension independent)</li>
+<li>OTT_11 — Gromov-Wasserstein-like (shared plan)</li>
+<li>OTT_111 — Triplets (order-3, single shared plan)</li>
+<li>OTT_123 — tri-Co-OT (order-3, all independent)</li>
+<li>OTT_112 — GW collections (mixed sharing)</li>
+</ul>
+</div>
+<div id="session-information" class="section level1 unnumbered">
+<h1 class="unnumbered">Session Information</h1>
+<pre><code>## R version 3.6.3 (2020-02-29)
+## Platform: x86_64-conda-linux-gnu (64-bit)
+## Running under: Rocky Linux 9.5 (Blue Onyx)
+## 
+## Matrix products: default
+## BLAS:   /home/koki/miniconda3/lib/libblas.so.3.9.0
+## LAPACK: /home/koki/miniconda3/lib/liblapack.so.3.9.0
+## 
+## locale:
+##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=C              
+##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] rTensor_1.4.8   otTensor_0.99.0
+## 
+## loaded via a namespace (and not attached):
+##  [1] digest_0.6.31   R6_2.5.1        jsonlite_1.8.4  evaluate_0.20  
+##  [5] highr_0.10      rlang_0.4.11    jquerylib_0.1.4 bslib_0.3.1    
+##  [9] rmarkdown_2.11  tools_3.6.3     xfun_0.38       yaml_2.3.7     
+## [13] fastmap_1.1.1   compiler_3.6.3  htmltools_0.5.5 knitr_1.42     
+## [17] sass_0.4.0</code></pre>
+</div>
+<div id="references" class="section level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-ott" class="csl-entry">
+Kerdoncuff, T. et al. 2022. <span>“Optimal Tensor Transport.”</span>
+<em>Proceedings of the AAAI Conference on Artificial Intelligence</em>
+36(7): 7124–32.
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

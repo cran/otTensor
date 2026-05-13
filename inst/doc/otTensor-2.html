@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+<meta name="date" content="2026-05-08" />
+
+<title>Optimal Tensor Transport</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    for (var j = 0; j < rules.length; j++) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") continue;
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') continue;
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Optimal Tensor Transport</h1>
+<h4 class="author">Koki Tsuyuzaki</h4>
+<address class="author_afil">
+Laboratory for Bioinformatics Research, RIKEN Center for Biosystems
+Dynamics Research<br><a class="author_email" href="mailto:#"><a href="mailto:k.t.the-answer@hotmail.co.jp" class="email">k.t.the-answer@hotmail.co.jp</a></a>
+</address>
+<h4 class="date">2026-05-08</h4>
+
+
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>In this vignette, we consider optimal tensor transport (OTT), which
+is an extension of OT to be able to handle tensors of any order by
+learning possibly multiple transport plans.</p>
+<p>Here, we reproduce the experiments in the original paper <span class="citation">(Kerdoncuff 2022)</span>. For the details of the
+methodology, see the original paper.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">&quot;otTensor&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>.show_matrix <span class="ot">&lt;-</span> <span class="cf">function</span>(mat, <span class="at">main =</span> <span class="st">&quot;&quot;</span>){</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    mat_rev <span class="ot">&lt;-</span> <span class="fu">apply</span>(mat, <span class="dv">2</span>, rev)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    mat_rev <span class="ot">&lt;-</span> <span class="fu">t</span>(mat_rev)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    row_index <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(mat_rev)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    col_index <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(mat_rev)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># grayscale</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">image</span>(mat_rev, <span class="at">col =</span> <span class="fu">gray</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">255</span>)<span class="sc">/</span><span class="dv">255</span>), <span class="at">xaxt =</span> <span class="st">&quot;n&quot;</span>, <span class="at">yaxt =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;&quot;</span>, <span class="at">axes =</span> <span class="cn">FALSE</span>, <span class="at">main =</span> main)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="ott_1-ot" class="section level1">
+<h1>OTT_1 (OT)</h1>
+<p>D &lt;- 1 A &lt;- 1 Is &lt;- c(4) Ks &lt;- c(7) f &lt;- c(1) arrX
+&lt;- array(rep(0, prod(Is)), Is) arrY &lt;- array(rep(0, prod(Ks)),
+Ks)</p>
+<p>for (i1 in 1:Is[1]) { arrX[i1] &lt;- i1 } for (k1 in 1:Ks[1]) {
+arrY[k1] &lt;- k1 }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) plot(arrX, type=“h”,
+col=“black”, main=“arrX”) plot(arrY, type=“h”, col=“black”,
+main=“arrY”)</p>
+</div>
+<div id="ott_12-co-ot" class="section level1">
+<h1>OTT_12 (Co-OT)</h1>
+<p>D &lt;- 2 A &lt;- 2 Is &lt;- c(4, 5) Ks &lt;- c(7, 8) f &lt;- c(1, 2)
+arrX &lt;- array(rep(0, prod(Is)), Is) arrY &lt;- array(rep(0,
+prod(Ks)), Ks)</p>
+<p>for (i1 in 1:Is[1]) { for (i2 in 1:Is[2]) { arrX[i1, i2] &lt;- i1 +
+i2 } } for (k1 in 1:Ks[1]) { for (k2 in 1:Ks[2]) { arrY[k1, k2] &lt;- k1
++ k2 } }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) .show_matrix(arrX,
+main=“arrX”) .show_matrix(arrY, main=“arrY”)</p>
+<p>par(mfrow=c(3, 2)) plot(ps[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“ps[[2]]”) plot(qs[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“qs[[2]]”) .show_matrix(out$Ts[[2]], main=“Ts[[2]]”)
+.show_matrix(arrX, main=“arrX”) .show_matrix(arrY, main=“arrY”)</p>
+</div>
+<div id="ott_11-gw" class="section level1">
+<h1>OTT_11 (GW)</h1>
+<p>D &lt;- 2 A &lt;- 1 Is &lt;- c(4, 4) Ks &lt;- c(6, 6) f &lt;- c(1, 1)
+arrX &lt;- array(rep(0, prod(Is)), Is) arrY &lt;- array(rep(0,
+prod(Ks)), Ks)</p>
+<p>for (i1 in 1:Is[1]) { for (i2 in 1:Is[2]) { arrX[i1, i2] &lt;- i1 +
+i2 } } for (k1 in 1:Ks[1]) { for (k2 in 1:Ks[2]) { arrY[k1, k2] &lt;- k1
++ k2 } }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) .show_matrix(arrX,
+main=“arrX”) .show_matrix(arrY, main=“arrY”)</p>
+</div>
+<div id="ott_111-triplets" class="section level1">
+<h1>OTT_111 (triplets)</h1>
+<p>D &lt;- 3 A &lt;- 1 Is &lt;- c(4, 4, 4) Ks &lt;- c(6, 6, 6) f &lt;-
+c(1, 1, 1) arrX &lt;- array(rep(0, prod(Is)), Is) arrY &lt;-
+array(rep(0, prod(Ks)), Ks)</p>
+<p>for (i1 in 1:Is[1]) { for (i2 in 1:Is[2]) { for (i3 in 1:Is[3]) {
+arrX[i1, i2, i3] &lt;- i1 + i2 + i3 } } } for (k1 in 1:Ks[1]) { for (k2
+in 1:Ks[2]) { for (k3 in 1:Ks[3]) { arrY[k1, k2, k3] &lt;- k1 + k2 + k3
+} } }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) .show_matrix(arrX[,,1],
+main=“arrX[,,1]”) .show_matrix(arrY[,,1], main=“arrY[,,1]”)</p>
+</div>
+<div id="ott_123-trico-ot" class="section level1">
+<h1>OTT_123 (triCo-OT)</h1>
+<p>D &lt;- 3 A &lt;- 3 Is &lt;- c(4, 5, 6) Ks &lt;- c(7, 8, 9) f &lt;-
+c(1, 2, 3) arrX &lt;- array(rep(0, prod(Is)), Is) arrY &lt;-
+array(rep(0, prod(Ks)), Ks)</p>
+<p>for (i1 in 1:Is[1]) { for (i2 in 1:Is[2]) { for (i3 in 1:Is[3]) {
+arrX[i1, i2, i3] &lt;- i1 + i2 + i3 } } } for (k1 in 1:Ks[1]) { for (k2
+in 1:Ks[2]) { for (k3 in 1:Ks[3]) { arrY[k1, k2, k3] &lt;- k1 + k2 + k3
+} } }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) .show_matrix(arrX[,,1],
+main=“arrX[,,1]”) .show_matrix(arrY[,,1], main=“arrY[,,1]”)</p>
+<p>par(mfrow=c(3, 2)) plot(ps[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“ps[[2]]”) plot(qs[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“qs[[2]]”) .show_matrix(out$Ts[[2]], main=“Ts[[2]]”)
+.show_matrix(arrX[,,2], main=“arrX[,,2]”) .show_matrix(arrY[,,2],
+main=“arrY[,,2]”)</p>
+<p>par(mfrow=c(3, 2)) plot(ps[[3]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“ps[[3]]”) plot(qs[[3]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“qs[[3]]”) .show_matrix(out$Ts[[3]], main=“Ts[[3]]”)
+.show_matrix(arrX[,,3], main=“arrX[,,3]”) .show_matrix(arrY[,,3],
+main=“arrY[,,3]”)</p>
+</div>
+<div id="ott_112-gw-collection" class="section level1">
+<h1>OTT_112 (GW Collection)</h1>
+<p>D &lt;- 3 A &lt;- 2 Is &lt;- c(4, 4, 5) Ks &lt;- c(6, 6, 7) f &lt;-
+c(1, 1, 2) arrX &lt;- array(rep(0, prod(Is)), Is) arrY &lt;-
+array(rep(0, prod(Ks)), Ks)</p>
+<p>for (i1 in 1:Is[1]) { for (i2 in 1:Is[2]) { for (i3 in 1:Is[3]) {
+arrX[i1, i2, i3] &lt;- i1 + i2 + i3 } } } for (k1 in 1:Ks[1]) { for (k2
+in 1:Ks[2]) { for (k3 in 1:Ks[3]) { arrY[k1, k2, k3] &lt;- k1 + k2 + k3
+} } }</p>
+<p>ps &lt;- list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_p_a &lt;- dim(arrX)[d] ps[[a]] &lt;- rep(0.01, length_of_p_a);
+ps[[a]][c(1, 3)] &lt;- 1 ps[[a]] &lt;- ps[[a]] / sum(ps[[a]]) } qs &lt;-
+list() for (a in 1:A) { ds &lt;- which(f == a) d &lt;- ds[1]
+length_of_q_a &lt;- dim(arrY)[d] qs[[a]] &lt;- rep(1, length_of_q_a);
+qs[[a]][c(2, 3)] &lt;- 0 qs[[a]] &lt;- qs[[a]] / sum(qs[[a]]) }</p>
+<p>X &lt;- as.tensor(arrX) Y &lt;- as.tensor(arrY)</p>
+<p>out &lt;- OTT(X = X, Y = Y, D = D, A = A, Is = Is, Ks = Ks, f = f,
+ps=ps, qs=qs, num.sample=1000, loss = function (x, y) {abs(x - y)},
+num.iter=200, epsilon=1e-10)</p>
+<p>options(repr.plot.width=6, repr.plot.height=10) par(mfrow=c(3, 2))
+plot(ps[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“ps[[1]]”)
+plot(qs[[1]], type=“h”, col=“red”, ylim=c(0, 1), main=“qs[[1]]”)
+.show_matrix(out$Ts[[1]], main=“Ts[[1]]”) .show_matrix(arrX[,,1],
+main=“arrX[,,1]”) .show_matrix(arrY[,,1], main=“arrY[,,1]”)</p>
+<p>par(mfrow=c(3, 2)) plot(ps[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“ps[[2]]”) plot(qs[[2]], type=“h”, col=“red”, ylim=c(0, 1),
+main=“qs[[2]]”) .show_matrix(out$Ts[[2]], main=“Ts[[2]]”)
+.show_matrix(arrX[,,2], main=“arrX[,,2]”) .show_matrix(arrY[,,2],
+main=“arrY[,,2]”)</p>
+</div>
+<div id="session-information" class="section level1 unnumbered">
+<h1 class="unnumbered">Session Information</h1>
+<pre><code>## R version 3.6.3 (2020-02-29)
+## Platform: x86_64-conda-linux-gnu (64-bit)
+## Running under: Rocky Linux 9.5 (Blue Onyx)
+## 
+## Matrix products: default
+## BLAS:   /home/koki/miniconda3/lib/libblas.so.3.9.0
+## LAPACK: /home/koki/miniconda3/lib/liblapack.so.3.9.0
+## 
+## locale:
+##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=C              
+##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] rTensor_1.4.8   otTensor_0.99.0
+## 
+## loaded via a namespace (and not attached):
+##  [1] digest_0.6.31   R6_2.5.1        jsonlite_1.8.4  evaluate_0.20  
+##  [5] highr_0.10      rlang_0.4.11    jquerylib_0.1.4 bslib_0.3.1    
+##  [9] rmarkdown_2.11  tools_3.6.3     xfun_0.38       yaml_2.3.7     
+## [13] fastmap_1.1.1   compiler_3.6.3  htmltools_0.5.5 knitr_1.42     
+## [17] sass_0.4.0</code></pre>
+</div>
+<div id="references" class="section level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-ott" class="csl-entry">
+Kerdoncuff, T. et al. 2022. <span>“Optimal Tensor Transport.”</span>
+<em>Proceedings of the AAAI Conference on Artificial Intelligence</em>
+36(7): 7124–32.
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
